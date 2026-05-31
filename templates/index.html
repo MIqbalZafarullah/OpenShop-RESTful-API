@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenShop Admin Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <!-- Premium Stylesheet -->
+    <link rel="stylesheet" href="{% static 'frontend/css/style.css' %}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <h1><i data-feather="shopping-bag" style="color: #6366f1;"></i> OpenShop <span class="logo-badge">Console</span></h1>
+                <p>Kelola data produk e-commerce Anda secara real-time</p>
+            </div>
+            <div>
+                <button class="btn btn-primary" id="btn-add-product">
+                    <i data-feather="plus"></i> Tambah Produk
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <i data-feather="box"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Total Produk</h3>
+                    <p id="stat-total-products">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon avg-price">
+                    <i data-feather="tag"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Rata-rata Harga</h3>
+                    <p id="stat-avg-price">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon out-stock">
+                    <i data-feather="alert-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Hampir Habis / Kosong</h3>
+                    <p id="stat-low-stock">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon location">
+                    <i data-feather="map-pin"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Lokasi Aktif</h3>
+                    <p id="stat-active-locations">-</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls (Filters, Searches) -->
+        <div class="controls-section">
+            <div class="search-filters">
+                <div class="search-box">
+                    <i data-feather="search"></i>
+                    <input type="text" class="search-input" id="search-input" placeholder="Cari nama produk...">
+                </div>
+                <select class="filter-select" id="filter-location">
+                    <option value="">Semua Lokasi</option>
+                </select>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);" id="results-count">
+                Menampilkan 0 produk
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid" id="products-grid">
+            <!-- Loading Skeletons will go here -->
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="modal-title"><i data-feather="edit-2"></i> Tambah Produk</h2>
+                <button class="close-btn" id="btn-close-modal"><i data-feather="x"></i></button>
+            </div>
+            <form id="product-form">
+                <div class="modal-body">
+                    <input type="hidden" id="product-id">
+                    <div class="form-grid">
+                        <div class="form-group form-full">
+                            <label for="form-name">Nama Produk *</label>
+                            <input type="text" id="form-name" class="form-control" placeholder="Contoh: Headphones Sony WH-1000XM4" required>
+                            <span class="form-error" id="error-name"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-sku">SKU Unik *</label>
+                            <input type="text" id="form-sku" class="form-control" placeholder="Contoh: SONY-XM4-BLK" required>
+                            <span class="form-error" id="error-sku"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-category">Kategori *</label>
+                            <input type="text" id="form-category" class="form-control" placeholder="Contoh: Elektronik" required>
+                            <span class="form-error" id="error-category"></span>
+                        </div>
+                        <div class="form-group form-full">
+                            <label for="form-desc">Deskripsi Produk *</label>
+                            <textarea id="form-desc" class="form-control" placeholder="Deskripsikan spesifikasi, kegunaan, atau kondisi produk..." required></textarea>
+                            <span class="form-error" id="error-description"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-shop">Toko Penjual *</label>
+                            <input type="text" id="form-shop" class="form-control" placeholder="Contoh: Sony Official Store" required>
+                            <span class="form-error" id="error-shop"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-location">Lokasi Pengiriman *</label>
+                            <input type="text" id="form-location" class="form-control" placeholder="Contoh: Jakarta Pusat" required>
+                            <span class="form-error" id="error-location"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-price">Harga (Rp) *</label>
+                            <input type="number" id="form-price" class="form-control" placeholder="Masukkan harga nominal" required min="0">
+                            <span class="form-error" id="error-price"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-discount">Potongan Harga / Diskon (Rp)</label>
+                            <input type="number" id="form-discount" class="form-control" placeholder="Masukkan potongan nominal" value="0" min="0">
+                            <span class="form-error" id="error-discount"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-stock">Stok *</label>
+                            <input type="number" id="form-stock" class="form-control" placeholder="Jumlah stok tersedia" required min="0">
+                            <span class="form-error" id="error-stock"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Tersedia untuk Dijual</label>
+                            <div class="switch-group">
+                                <span style="font-size: 0.85rem; color: var(--text-muted);" id="label-availability">Ya, Aktif</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="form-available" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group form-full">
+                            <label for="form-picture">URL Gambar Produk *</label>
+                            <input type="url" id="form-picture" class="form-control" placeholder="https://example.com/gambar-produk.jpg" required>
+                            <span class="form-error" id="error-picture"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-product">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay" id="delete-modal">
+        <div class="modal-container confirm-dialog">
+            <div class="modal-body" style="padding: 1.5rem 1.5rem 1rem 1.5rem;">
+                <div class="confirm-warning">
+                    <i data-feather="alert-triangle"></i>
+                    <div>
+                        <h3>Hapus Produk?</h3>
+                        <p>Produk ini akan ditandai sebagai terhapus (*soft-delete*). Produk tidak akan muncul di daftar aktif namun data mentah tetap aman tersimpan di sistem.</p>
+                    </div>
+                </div>
+                <input type="hidden" id="delete-product-id">
+            </div>
+            <div class="modal-footer" style="background: transparent; border-top: none; padding: 1rem 1.5rem 1.5rem 1.5rem;">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-delete">Batal</button>
+                <button type="button" class="btn btn-primary" style="background: var(--danger); box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);" id="btn-confirm-delete">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Dashboard Logic Script -->
+    <script src="{% static 'frontend/js/dashboard.js' %}"></script>
+</body>
+</html>
